@@ -162,7 +162,16 @@ export interface HingeHardware {
   readonly boringBit: string;
 }
 
-export type Hardware = SlideHardware | HingeHardware;
+/** A bought item counted on the plan: a coat hook, a floor glide, a boot tray (section E). */
+export interface ItemHardware {
+  readonly kind: 'item';
+  readonly id: HardwareId;
+  readonly name: string;
+  /** Floor space it needs, for an item that has to fit somewhere (a boot tray). */
+  readonly footprint?: { readonly width: Measurement; readonly depth: Measurement };
+}
+
+export type Hardware = SlideHardware | HingeHardware | ItemHardware;
 
 /** Something used up while building: screws, glue, sandpaper. Amounts are not worked out. */
 export interface Supply {
@@ -526,7 +535,55 @@ export interface RunDesign {
   };
 }
 
-export type Design = VanityDesign | RunDesign;
+// ---------------------------------------------------------------------------
+// A hall tree: bench with boot cubbies, hook rail, cubby shelf on top (section E)
+// ---------------------------------------------------------------------------
+
+/** Every value a hall tree needs beyond width, depth and height. Defaults in defaults/hallTree.ts. */
+export interface HallTreeOptions {
+  readonly approach: Choice<Approach>;
+  readonly tools: Readonly<Record<ToolId, Choice<boolean>>>;
+  /** Floor to the top of the bench seat, not counting floor glides (E3). */
+  readonly seatHeight: Measurement;
+  /** How far the seat sticks out past the boot cubbies at the front (E2). Needs a rip cut. */
+  readonly seatLip: Measurement;
+  /** Clear height inside the top cubbies (E8). */
+  readonly cubbyHeight: Measurement;
+  /** Top of the seat to the bottom edge of the hook rail (E10). */
+  readonly railAboveSeat: Measurement;
+  /** How far the back panel stops short of each end, so it never shows past the sides (E11). */
+  readonly backSetIn: Measurement;
+  /** Cubbies across, top and bottom (E5). */
+  readonly bays: Choice<number>;
+  readonly kerf: Measurement;
+  readonly keepOffcutsFrom: Measurement;
+  /** Real sizes of what she buys: checked at the cutting step (rule G3). */
+  readonly materials: {
+    readonly panelThickness: Measurement;
+    readonly panelWidth: Measurement;
+    readonly boardThickness: Measurement;
+    readonly wideBoardWidth: Measurement;
+    readonly railBoardWidth: Measurement;
+    readonly backThickness: Measurement;
+    readonly backSheetWidth: Measurement;
+    readonly backSheetLength: Measurement;
+  };
+}
+
+export interface HallTreeDesign {
+  readonly projectType: 'hallTree';
+  readonly id: string;
+  readonly name: string;
+  /** End to end (rule E1). */
+  readonly width: Measurement;
+  /** The bench seat, front edge to back edge. The thin back panel adds a little behind (E1). */
+  readonly depth: Measurement;
+  /** Bottom of the bench to the top of the top board, not counting floor glides (E1). */
+  readonly height: Measurement;
+  readonly overrides: Overrides<HallTreeOptions>;
+}
+
+export type Design = VanityDesign | RunDesign | HallTreeDesign;
 
 /** What a run tells each of its cabinets, in place of what a lone cabinet works out for itself. */
 export interface PlanContext {
@@ -904,7 +961,7 @@ export interface StepFastener {
   readonly quantity: number;
 }
 
-export type StepChapter = 'platform' | 'box' | 'faceFrame' | 'drawerBoxes' | 'fronts' | 'finish' | 'install' | 'drawers' | 'doors';
+export type StepChapter = 'bench' | 'hutch' | 'platform' | 'box' | 'faceFrame' | 'drawerBoxes' | 'fronts' | 'finish' | 'install' | 'drawers' | 'doors';
 
 /**
  * One small assembly step (rules A1-A9). The words come from a written
@@ -1000,6 +1057,20 @@ export interface PlanResult {
     };
     /** Both walls from above: where each cabinet and space stands on the floor. */
     readonly fromAbove?: { readonly width: Ticks; readonly depth: Ticks; readonly boxes: readonly FloorBox[] };
+  };
+  /** For a hall tree: the sizes its front picture and steps quote (section E). */
+  readonly hallTree?: {
+    readonly width: Ticks;
+    readonly height: Ticks;
+    readonly seatHeight: Ticks;
+    /** Clear width of each boot cubby and each top cubby. */
+    readonly bayWidth: Ticks;
+    readonly upperBayWidth: Ticks;
+    /** Floor to the bottom of the hook rail, and to the top of the cubby shelf. */
+    readonly railBottom: Ticks;
+    readonly shelfTop: Ticks;
+    /** From the left end to the middle of each top cubby: where each coat hook goes (E12). */
+    readonly hookCentres: readonly Ticks[];
   };
   /** Overall sizes worked out from the three numbers. Absent when the plan is blocked. */
   readonly overall?: OverallSizes;

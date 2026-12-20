@@ -2,6 +2,7 @@ import type { PlanResult, Design } from '../engine/types';
 import { CutListTab } from './CutListTab';
 import { CuttingTab } from './CuttingTab';
 import { FloorView, FrontView } from './FrontView';
+import { HallTreeFront } from './HallTreeTab';
 import { ShoppingTab } from './ShoppingTab';
 import { StepView } from './steps/StepView';
 
@@ -11,11 +12,14 @@ export function PrintPlan({ design, plan }: { design: Design; plan: PlanResult }
     <div className="printPlan">
       <h1>Build by Piece: {design.name}</h1>
       <p>
-        {design.projectType === 'run' ? `A run ${design.length.entered}" long` : `${design.width.entered}" wide`} × {design.depth.entered}" deep × {design.height.entered}" high. Depth is wall to
-        the front of the face frame; height is the box without the platform or top.
+        {design.projectType === 'run' ? `A run ${design.length.entered}" long` : `${design.width.entered}" wide`} × {design.depth.entered}" deep × {design.height.entered}" high.{' '}
+        {design.projectType === 'hallTree'
+          ? 'Depth is the bench seat, front to back; height is the floor to the top board, without glides.'
+          : 'Depth is wall to the front of the face frame; height is the box without the platform or top.'}
       </p>
       <FloorView plan={plan} />
       <FrontView plan={plan} />
+      {plan.hallTree && <HallTreeFront plan={plan} />}
       {plan.run?.second && <FrontView plan={plan} wall={2} />}
       <ShoppingTab plan={plan} checked={{}} onCheck={() => undefined} forPrint />
       <CutListTab plan={plan} forPrint />

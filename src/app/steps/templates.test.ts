@@ -3,6 +3,8 @@ import { defaultCatalog } from '../../engine/defaults/catalog';
 import { startingRun } from '../../engine/defaults/run';
 import { proposedVanityLayout, vanityDefaults } from '../../engine/defaults/vanity';
 import { generateRun } from '../../engine/run';
+import { generateHallTree } from '../../engine/hallTree';
+import { garageHallTree, hallTreeDefaults } from '../../engine/defaults/hallTree';
 import { userChoice } from '../../engine/defaults/values';
 import { plan, vanityWith } from '../../engine/__tests__/helpers';
 import { base01, base02, drawerBase01, sinkBase01, upper01 } from '../../engine/fixtures/kitchen';
@@ -20,6 +22,9 @@ const plans = [
   plan(vanityWith({}, tools({ router: false, tableSaw: true, holeSaw: true, bradNailer: true, sander: true }))),
   ...[base01, base02, drawerBase01, sinkBase01, upper01].map((design) => plan(design)),
   generateRun(startingRun, vanityDefaults, defaultCatalog),
+  // Hall trees go last, so the plans above keep their places.
+  generateHallTree(garageHallTree, hallTreeDefaults, defaultCatalog),
+  generateHallTree({ ...garageHallTree, overrides: tools({ tableSaw: false }) }, hallTreeDefaults, defaultCatalog),
 ];
 
 const words = (p: PlanResult, id: string) => {
@@ -119,5 +124,15 @@ describe('step templates', () => {
     expect(words(plans[0]!, 'back').say).toContain('with a hammer and small nails');
     expect(words(plans[5]!, 'back').say).toContain('with the brad nailer');
     expect(words(plans[0]!, 'sand').say).toContain('with a sanding block');
+  });
+
+  it('words the hall tree from its plan', () => {
+    const hall = plans[12]!;
+    expect(words(hall, 'E-04').say).toContain('sticks out 3/4" at the front');
+    expect(words(plans[13]!, 'E-04').say).toContain('flush at the back and the front');
+    const dividers = hall.steps.find((s) => s.templateId === 'hallBenchDividers')!;
+    expect(words(hall, dividers.id).say).toContain('11 1/16" cubby, 3/4" divider');
+    const hooks = hall.steps.find((s) => s.templateId === 'hallHooks')!;
+    expect(words(hall, hooks.id).say).toContain('4 hooks');
   });
 });

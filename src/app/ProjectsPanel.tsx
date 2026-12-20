@@ -12,7 +12,7 @@ interface Props {
   readonly projects: readonly ProjectInfo[];
   readonly currentId: string;
   readonly onOpen: (id: string) => void;
-  readonly onCreate: (type: CabinetType | 'run' | 'corner') => void;
+  readonly onCreate: (type: CabinetType | 'run' | 'corner' | 'hallTree') => void;
   readonly onRename: (name: string) => void;
   readonly onRemove: (id: string) => void;
 }
@@ -28,7 +28,7 @@ export const CABINET_PICTURES: Readonly<Record<CabinetType, string>> = {
 };
 
 /** Other kinds of project Ashley asked for, which the app cannot build yet. */
-const LATER: readonly string[] = ['A whole room', 'Laundry room', 'Mudroom', 'Built-ins', 'Closet', 'Custom cabinet'];
+const LATER: readonly string[] = ['A whole room', 'Laundry room', 'Built-ins', 'Closet', 'Custom cabinet'];
 
 export function ProjectsPanel({ projects, currentId, onOpen, onCreate, onRename, onRemove }: Props) {
   const current = projects.find((p) => p.id === currentId)!;
@@ -99,6 +99,15 @@ export function ProjectsPanel({ projects, currentId, onOpen, onCreate, onRename,
               </svg>
               <span>Kitchen with a corner</span>
               <span className="hint">Two walls that meet.</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onClick={() => onCreate('hallTree')}>
+              <svg className="icon" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M8 4h32v40H8zM8 14h32M18 4v10M24 4v10M30 4v10M8 30h32M18 30v14M24 30v14M30 30v14M14 22v3M24 22v3M34 22v3" />
+              </svg>
+              <span>Hall tree</span>
+              <span className="hint">Bench, boot cubbies, coat hooks and a shelf.</span>
             </button>
           </li>
           {LATER.map((name) => (

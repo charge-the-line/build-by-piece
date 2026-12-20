@@ -101,7 +101,7 @@ export function ShoppingTab({ plan, checked, onCheck, forPrint = false }: Props)
           {plan.hardware.map((line) =>
             row(
               boughtKey('hardware', line.hardwareId),
-              <Icon id={defaultCatalog.hardware.find((h) => h.id === line.hardwareId)?.kind === 'hinge' ? 'hinge' : 'slide'} />,
+              <Icon id={({ hinge: 'hinge', item: 'item', drawerSlide: 'slide' } as const)[defaultCatalog.hardware.find((h) => h.id === line.hardwareId)?.kind ?? 'drawerSlide']} />,
               `× ${line.quantity}`,
               line.name,
               `${line.length ? `${fmt(line.length.result)} long. ` : ''}${line.unit === 'pair' ? 'Sold in pairs.' : ''}`,

@@ -7,6 +7,7 @@ import type { Approach, PanelMethod, ToolId } from '../engine/types';
 import { glossary } from './glossary';
 import { LengthField } from './LengthField';
 import { startingRun } from '../engine/defaults/run';
+import { garageHallTree } from '../engine/defaults/hallTree';
 import { type Checked, fromProjectText, isChangeable, startingDesign, toProjectFile, withApproach, withChange, withPanelMethod, withTool } from './project';
 import { Icon } from './steps/icons';
 
@@ -156,13 +157,13 @@ export function ChoicesTab({ design, plan, onChange, checked, onReplace }: Props
         </ul>
       </section>
 
-      <section>
+      {design.projectType !== 'hallTree' && <section>
         <h2>Framed doors and drawer fronts</h2>
         <p>How the thin centre panel is held in its frame.</p>
         <ul className="methodPick">
           {panelOptions.map(([value, name, note]) => (
             <li key={value}>
-              <button type="button" aria-pressed={chosenPanel === value} onClick={() => onChange(withPanelMethod(design, value))}>
+              <button type="button" aria-pressed={chosenPanel === value} onClick={() => design.projectType !== 'hallTree' && onChange(withPanelMethod(design, value))}>
                 {name}
               </button>
               <p className="hint">{note}</p>
@@ -174,7 +175,7 @@ export function ChoicesTab({ design, plan, onChange, checked, onReplace }: Props
             <strong>Using now:</strong> {panelOptions.find(([value]) => value === plan.methods!.panel)?.[1] ?? 'Groove cut on the table saw'}.
           </p>
         )}
-      </section>
+      </section>}
 
       {group('You entered', 'Your numbers and anything you changed.', yours)}
       {group('Check before you cut', 'Standard sizes the app is using for now. Measure the real sheet before cutting and change the number if it differs.', toCheck)}
@@ -209,7 +210,7 @@ export function ChoicesTab({ design, plan, onChange, checked, onReplace }: Props
             Open a backup file
             <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />
           </label>
-          <button type="button" onClick={() => onReplace({ design: design.projectType === 'run' ? startingRun : startingDesign, checked: {} })}>
+          <button type="button" onClick={() => onReplace({ design: design.projectType === 'run' ? startingRun : design.projectType === 'hallTree' ? garageHallTree : startingDesign, checked: {} })}>
             Start over
           </button>
         </div>

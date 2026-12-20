@@ -35,6 +35,8 @@ A run can have a second wall meeting it at a corner (section N). The app adds a 
 
 A new "Kitchen with a corner" starts as `photoKitchen`: the layout seen in Max's photo of Ashley's kitchen, with both wall lengths guessed from that photo at Max's request. Those two lengths are the only numbers ever taken from an image; they are inputs, not part sizes, they are marked "check before you cut" with a note saying so, and they stay marked until she types the measured length. Do not take any other number from a photo.
 
+**Hall tree (20 Dec, section E):** a bench with boot cubbies, a hook rail and a cubby shelf with a painted grooved back, from Ashley's photo and written plan for the garage. Max asked for it directly, to build the next day, so its rules went into `RULES.md` with the code rather than through a proposal first; review them like a phase. It is its own project type (`HallTreeDesign`, `src/engine/hallTree.ts`) and reuses the Parts, Cutting, Shop, Build and Choices screens. It is the first project that rips boards (rule C8) and the first to pick board lengths for the least wood (C9); both are off for cabinets. What the engine found wrong in the starting plan is in `docs/HALL-TREE.md`, kept as tests.
+
 As single cabinets the app plans five: the bathroom vanity, and a kitchen base cabinet, drawer base, sink base and upper cabinet (section K of the rules). All are tested against made-up standard sizes; there are no real kitchen measurements yet.
 
 Ashley asked for a much larger, picture-first product; her feedback and Max's decisions are recorded in `docs/OPEN-QUESTIONS.md`, with what is still to do. Her rule for every screen: **more pictures, fewer words.** On construction screens aim for one or two short sentences per step, with anything longer behind "More detail".
@@ -61,6 +63,7 @@ Known limits: front styles (flat or framed) cannot be changed in the app; screws
 | 9 | A run of cabinets along one wall: shared widths, platform, shopping and cutting | Done |
 | 10 | Upper cabinets over a run | Done |
 | 11 | A corner: two walls meeting | Done, in review |
+| E | Hall tree (Max's direct request, rules and code together) | Done, in review |
 | Later | An island, a cabinet over the range, a room (rules first); prices, 3D and AI undecided | Not started |
 
 Update this section at the end of every phase.
@@ -80,6 +83,7 @@ src/engine/      Pure TypeScript. Design + defaults + catalog in; parts, diagram
   assembly.ts      The small assembly steps: pieces and the way each arrives, glue, screws, tools, hardware (section A).
   cutting.ts       Cutting diagrams (rules C1-C6); the shopping list is the diagrams, counted.
   generatePlan.ts  The engine's entry point for one cabinet.
+  hallTree.ts      The entry point for a hall tree: its own rules (section E), positions, steps, tools; uses cutting.ts with ripping and least-wood lengths.
   run.ts           The entry point for a run: shares the length out, plans each cabinet, adds the run's platform, cutting and steps (section R), and the row of uppers above it (section W). With a corner it plans each wall, then puts both in one room (section N).
   colorRoles.ts    The fixed instructional colours (data).
   defaults/        Every value the app decides: vanity.ts (options, layouts), cabinets.ts (cabinet kinds, starting sizes, proposed layouts), run.ts (appliance spaces, width limits, the upper row, the corner, the test wall and test kitchen), catalog.ts (materials, hardware, supplies), tools.ts (tool list, default ticks, safety gear).
@@ -100,6 +104,7 @@ docs/CABINETS-PROPOSAL.md   The approved kitchen cabinets proposal (stage 1 buil
 docs/RUN-PROPOSAL.md   The approved proposal for a run of cabinets along a wall (built).
 docs/UPPERS-PROPOSAL.md   The approved proposal for upper cabinets over a run (built).
 docs/CORNERS-PROPOSAL.md   The approved proposal for a corner (built).
+docs/HALL-TREE.md   What the engine found wrong in the hall tree plan Ashley started from.
 public/          Web app manifest and icons.
 ```
 

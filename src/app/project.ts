@@ -8,7 +8,8 @@ import { userChoice, userEntered } from '../engine/defaults/values';
 import { vanity01 } from '../engine/fixtures/vanity-01';
 import { cabinetKind } from '../engine/defaults/cabinets';
 import { CORNER_ITEM, photoKitchen, startingRun } from '../engine/defaults/run';
-import type { Approach, CabinetType, Design, EndCondition, PanelMethod, ProjectFile, RunDesign, RunItem, ToolId, VanityDesign } from '../engine/types';
+import { garageHallTree } from '../engine/defaults/hallTree';
+import type { Approach, CabinetType, Design, EndCondition, HallTreeDesign, PanelMethod, ProjectFile, RunDesign, RunItem, ToolId, VanityDesign } from '../engine/types';
 
 const STORAGE_KEY = 'build-by-piece:project';
 
@@ -21,6 +22,7 @@ function isDesign(value: unknown): value is Design {
   const isLength = (m: unknown) => typeof m === 'object' && m !== null && typeof (m as { entered?: unknown }).entered === 'string';
   const shared = isLength(d.depth) && isLength(d.height) && typeof d.overrides === 'object' && d.overrides !== null;
   if (d.projectType === 'run') return shared && isLength(d.length) && Array.isArray(d.items);
+  if ((d as { projectType?: string }).projectType === 'hallTree') return shared && isLength(d.width);
   return d.projectType === 'vanity' && shared && isLength(d.width);
 }
 
@@ -116,13 +118,24 @@ export function useProject() {
     open: (id: string) => setShelf((s) => ({ ...s, currentId: id })),
     rename: (name: string) => update((p) => ({ ...p, design: { ...p.design, name } })),
     /** A new cabinet of a kind, at its starting sizes. It keeps the open project's tools and approach, so the tool list is only set up once. */
-    create: (type: CabinetType | 'run' | 'corner') =>
+    create: (type: CabinetType | 'run' | 'corner' | 'hallTree') =>
       setShelf((s) => {
         const taken = new Set(s.projects.map((p) => p.design.id));
         let n = s.projects.length + 1;
         while (taken.has(`project-${n}`)) n += 1;
         const { tools, approach } = project.design.overrides;
         const kept = { ...(tools ? { tools } : {}), ...(approach ? { approach } : {}) };
+        if (type === 'hallTree') {
+          const count = s.projects.filter((p) => p.design.projectType === 'hallTree').length;
+          // A hall tree keeps the tool ticks too; its own starting ticks (a table saw) fill in the rest.
+          const design: HallTreeDesign = {
+            ...garageHallTree,
+            id: `project-${n}`,
+            name: count === 0 ? garageHallTree.name : `${garageHallTree.name} ${count + 1}`,
+            overrides: { ...garageHallTree.overrides, ...kept, tools: { ...kept.tools, ...garageHallTree.overrides.tools } },
+          };
+          return { currentId: design.id, projects: [...s.projects, { design, checked: {} }] };
+        }
         if (type === 'run' || type === 'corner') {
           const start = type === 'corner' ? photoKitchen : startingRun;
           const runs = s.projects.filter((p) => p.design.projectType === 'run' && (p.design.corner !== undefined) === (type === 'corner')).length;
@@ -152,12 +165,12 @@ export function useProject() {
   };
 }
 
-export const withSize = (design: VanityDesign, which: 'width' | 'depth' | 'height', entered: string): VanityDesign => ({
+export const withSize = <T extends VanityDesign | HallTreeDesign>(design: T, which: 'width' | 'depth' | 'height', entered: string): T => ({
   ...design,
   [which]: userEntered(entered),
 });
 
-export const withEnd = <T extends Design>(design: T, side: 'left' | 'right', value: EndCondition): T => ({
+export const withEnd = <T extends VanityDesign | RunDesign>(design: T, side: 'left' | 'right', value: EndCondition): T => ({
   ...design,
   overrides: { ...design.overrides, ends: { ...design.overrides.ends, [side]: userChoice(value) } },
 });
@@ -175,7 +188,7 @@ export const withApproach = <T extends Design>(design: T, approach: Approach): T
 });
 
 /** Picks how framed fronts hold their panel, or hands the choice back to the app. */
-export function withPanelMethod<T extends Design>(design: T, method: 'auto' | PanelMethod): T {
+export function withPanelMethod<T extends VanityDesign | RunDesign>(design: T, method: 'auto' | PanelMethod): T {
   const { panelMethod: _dropped, ...fronts } = design.overrides.fronts ?? {};
   return { ...design, overrides: { ...design.overrides, fronts: method === 'auto' ? fronts : { ...fronts, panelMethod: userChoice(method) } } };
 }

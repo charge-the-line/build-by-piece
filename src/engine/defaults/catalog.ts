@@ -91,6 +91,50 @@ export const defaultCatalog: MaterialCatalog = {
       actualWidth: standardSize('3 1/2'),
       stockLengths: [standardSize('96')],
     },
+    // Hall tree (section E). Widths and thicknesses are checked at the cutting step.
+    {
+      kind: 'board',
+      id: 'pine-panel-16',
+      name: 'Edge-glued pine panel, 16" wide',
+      species: 'pine',
+      nominalSize: '3/4" x 16"',
+      actualThickness: checkAtCutting('3/4', 'Sold as 3/4"; some measure 5/8". Measure yours.'),
+      actualWidth: checkAtCutting('16', 'Sold as 16" wide; some measure 15 1/4". Measure yours.'),
+      stockLengths: [standardSize('36'), standardSize('48'), standardSize('72'), standardSize('96')],
+    },
+    {
+      kind: 'board',
+      id: 'pine-1x12',
+      name: 'Select pine board, 1x12',
+      species: 'pine',
+      nominalSize: '1x12',
+      actualThickness: standardSize('3/4'),
+      actualWidth: standardSize('11 1/4'),
+      // Longer boards are hard to find in select pine and hard to bring home.
+      stockLengths: [standardSize('48'), standardSize('72'), standardSize('96')],
+    },
+    {
+      kind: 'board',
+      id: 'pine-1x4-select',
+      name: 'Select pine board, 1x4',
+      species: 'pine',
+      nominalSize: '1x4',
+      actualThickness: standardSize('3/4'),
+      actualWidth: standardSize('3 1/2'),
+      stockLengths: [standardSize('48'), standardSize('72'), standardSize('96')],
+    },
+    {
+      kind: 'sheet',
+      id: 'plybead-4x8',
+      name: 'Grooved plywood paneling (Ply-Bead style), 4 x 8 sheet',
+      species: 'pine',
+      nominalThickness: '11/32"',
+      actualThickness: checkAtCutting('5/16', 'Sold as 11/32"; measures about 5/16".'),
+      sheetLength: checkAtCutting('95 7/8', 'A "4 x 8" sheet of this paneling is really 95 7/8" long.'),
+      sheetWidth: checkAtCutting('47 7/8', 'A "4 x 8" sheet of this paneling is really 47 7/8" wide.'),
+      // The grooves run the long way, like grain: the back must keep them upright.
+      hasGrain: true,
+    },
   ],
   hardware: [
     {
@@ -109,6 +153,10 @@ export const defaultCatalog: MaterialCatalog = {
       mountingWidth: standardSize('1 3/4'),
       boringBit: 'Hinge-boring bit, 35 mm (the size concealed hinges use)',
     },
+    { kind: 'item', id: 'coat-hook-double', name: 'Heavy-duty double coat hook, with its screws' },
+    { kind: 'item', id: 'floor-glide', name: 'Screw-on nylon or rubber furniture glide' },
+    { kind: 'item', id: 'boot-tray', name: 'Boot tray, about 10 1/2" x 14"', footprint: { width: standardSize('10 1/2'), depth: standardSize('14') } },
+    { kind: 'item', id: 'wall-anchor-screw', name: '3" structural screw with a washer head' },
   ],
   supplies: [
     { id: 'pocket-screws-coarse', name: 'Pocket screws for 3/4" plywood and pine (coarse thread)', use: 'The box, the drawer boxes and the supports.' },
@@ -121,5 +169,11 @@ export const defaultCatalog: MaterialCatalog = {
     { id: 'joining-screws', name: 'Screws for joining cabinets', use: 'Through one vertical frame piece into the next, where two cabinets meet.' },
     { id: 'shims', name: 'Shims', use: 'Levelling the platform.' },
     { id: 'sandpaper', name: 'Sandpaper', use: 'Smoothing edges and faces before finishing.' },
+    { id: 'wood-screws-2', name: '2" wood screws', use: 'Through the bench bottom and the top boards into the pieces they cover.' },
+    { id: 'wood-screws-1-1-4', name: '1 1/4" wood screws', use: 'Fixing the thin back panel.' },
+    { id: 'gel-stain', name: 'Gel stain (walnut in your plan)', use: 'Colouring the pine.' },
+    { id: 'polyurethane', name: 'Oil-based polyurethane or spar urethane', use: 'Protecting the stained wood from wet boots and coats.' },
+    { id: 'primer', name: 'Primer', use: 'The back panel, before its paint.' },
+    { id: 'enamel-paint', name: 'Satin enamel paint (dark green in your plan)', use: 'The back panel.' },
   ],
 };

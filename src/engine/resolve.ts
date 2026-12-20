@@ -49,6 +49,9 @@ function merge(base: unknown, changes: unknown): unknown {
   return result;
 }
 
+/** Any set of defaults with a design's changes laid over them, a whole value at a time. */
+export const layOver = <T>(defaults: T, changes: unknown): T => merge(defaults, changes) as T;
+
 /** The defaults with the user's changes laid over them. */
 export function effectiveOptions(design: VanityDesign, defaults: VanityOptions): VanityOptions {
   // The cabinet kind's own defaults sit between the general ones and what she changed.
