@@ -112,6 +112,26 @@ describe('hall tree: garage hall tree, 48" x 16" x 84"', () => {
     expect(hw).toEqual({ 'floor-glide': 6, 'wall-anchor-screw': 4, 'coat-hook-double': 4, 'boot-tray': 4 });
   });
 
+  it('shows a pocket hole on the picture for every pocket screw, on the piece that is drilled', () => {
+    const pocket = (ids: string[]) =>
+      p.steps.filter((s) => s.joints.some((j) => j.method === 'pocketScrews' && ids.includes(j.through))).flatMap((s) => s.fasteners).reduce((n, f) => n + f.quantity, 0);
+    const bench = p.steps.find((s) => s.templateId === 'hallPocketHolesBench')!;
+    const top = p.steps.find((s) => s.templateId === 'hallPocketHolesTop')!;
+    expect(bench.holes!.length).toBe(pocket(['P02', 'P03', 'P04']));
+    expect(top.holes!.length).toBe(pocket(['P06', 'P07', 'P09', 'P11']));
+    // Each hole sits on a face of one of the pieces being drilled.
+    for (const step of [bench, top]) {
+      const mine = p.placements.filter((pl) => step.partIds.includes(pl.partId));
+      for (const h of step.holes!) {
+        const on = mine.some((pl) => h.x >= pl.x && h.x <= pl.x + pl.sizeX && h.y >= pl.y && h.y <= pl.y + pl.sizeY && h.z >= pl.z && h.z <= pl.z + pl.sizeZ);
+        expect(on, JSON.stringify(h)).toBe(true);
+      }
+    }
+    // Drilled just before each part is built.
+    const ids = p.steps.map((s) => s.templateId);
+    expect(ids.indexOf('hallPocketHolesTop')).toBe(ids.indexOf('hallHutchTop') - 1);
+  });
+
   it('puts a coat hook in the middle of each top cubby', () => {
     expect(p.hallTree!.hookCentres.length).toBe(4);
     const spacing = p.hallTree!.hookCentres[1]! - p.hallTree!.hookCentres[0]!;

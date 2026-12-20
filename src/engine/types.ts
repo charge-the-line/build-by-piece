@@ -999,6 +999,8 @@ export interface Step {
   readonly glue: readonly Patch[];
   /** Where each screw goes (rule J4). */
   readonly screws: readonly Point3[];
+  /** Where to drill pocket holes in this step, on the face that is drilled (rule E14). */
+  readonly holes?: readonly Point3[];
   /** Screws this step uses in total, counting every repeat. */
   readonly fasteners: readonly StepFastener[];
   readonly hardware: readonly StepHardware[];

@@ -66,6 +66,11 @@ export function StepView({ plan, step }: Props) {
             <span className="key keyGlue" aria-hidden="true" /> glue
           </li>
         )}
+        {(step.holes ?? []).length > 0 && (
+          <li>
+            <span className="key keyHole" aria-hidden="true" /> pocket hole
+          </li>
+        )}
         {step.screws.length > 0 && (
           <li>
             <span className="key keyScrew" aria-hidden="true" /> screw

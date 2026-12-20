@@ -245,6 +245,11 @@ export function StepPicture({ plan, step, title, mode }: Props) {
           const [x, y] = point(turn(flip, p.x, 0)[0], p.y / mark, turn(flip, p.z, 0)[0]);
           return <circle key={`s${i}`} cx={x} cy={y} r={line * 3.2} className="screwDot" strokeWidth={line * 1.2} />;
         })}
+      {mode === 'before' &&
+        (step.holes ?? []).map((p, i) => {
+          const [x, y] = point(turn(flip, p.x, 0)[0], p.y / mark, turn(flip, p.z, 0)[0]);
+          return <circle key={`h${i}`} cx={x} cy={y} r={line * 6} className="pocketHole" strokeWidth={line * 2.4} />;
+        })}
       {arrows.map((a) => (
         <g key={a.direction}>
           <line x1={a.fromX} y1={a.fromY} x2={a.endX} y2={a.endY} className="arrowHalo" strokeWidth={line * 9} />

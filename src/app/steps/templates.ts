@@ -48,15 +48,23 @@ export const chapterNames: Readonly<Record<StepChapter, string>> = {
 
 export const stepTemplates: Readonly<Record<string, StepTemplate>> = {
   // --- Hall tree (section E) ---
-  hallPocketHoles: {
-    title: fixed('Drill the pocket holes first'),
-    say: () => 'Drill every pocket hole now, while the pieces are loose. The jig clamps on easily before anything is joined.',
+  hallPocketHolesBench: {
+    title: fixed('Drill pocket holes: bench pieces'),
+    say: (v) => `Drill ${count(v, 'holes')} pocket holes along the top edge of each end and divider, where the circles are. They screw up into the seat.`,
     more: (v) => [
-      'Bench ends P02 and P03: 3 holes along the top edge of the inside face.',
-      ...(is(v, 'lowerDividers') ? ['Boot cubby dividers P04: 3 holes along the top edge, all on the same face.'] : []),
-      'Top section sides P06 and P07: 2 holes near the bottom edge of the inside face, for fixing them to the seat.',
-      'Cubby shelf P09: 2 holes in each end, on the underside.',
-      'Hook rail P11: 2 holes in each end, on the back face.',
+      'Ends P02 and P03: on the inside face, the side that faces the cubbies.',
+      ...(is(v, 'dividers') ? ['Dividers P04: all on the same face, so they all face the same way when they stand up.'] : []),
+      'Keep the holes on the top edge, not the bottom: the bottom edge sits on the bench bottom.',
+      'Set the jig and the drill collar for 3/4" wood.',
+    ],
+  },
+  hallPocketHolesTop: {
+    title: fixed('Drill pocket holes: top section'),
+    say: () => 'Drill the pocket holes where the circles are: the bottom of each side, both ends of the shelf, both ends of the rail.',
+    more: (v) => [
+      `Sides P06 and P07: ${count(v, 'side')} on the inside face, along the bottom edge. They screw down into the seat later.`,
+      `Cubby shelf P09: ${count(v, 'shelf')} in each end, on the underside, so nobody sees them.`,
+      `Hook rail P11: ${count(v, 'rail')} in each end, on the back face. The back panel hides them.`,
       'Set the jig and the drill collar for 3/4" wood.',
     ],
   },

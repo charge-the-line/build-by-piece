@@ -789,6 +789,19 @@ progress {
   background: #b6ff00;
 }
 
+.pocketHole {
+  fill: #ffffff;
+  stroke: #111111;
+}
+
+.keyHole {
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #111111;
+  width: 1rem;
+  height: 1rem;
+}
+
 .screwDot {
   fill: #111111;
   stroke: #ffffff;
