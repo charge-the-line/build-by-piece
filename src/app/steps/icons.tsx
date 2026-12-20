@@ -103,6 +103,19 @@ const shapes: Readonly<Record<string, ReactNode>> = {
       <rect x="10" y="25" width="34" height="5" />
     </>
   ),
+  item: (
+    <>
+      <rect x="10" y="14" width="28" height="24" rx="3" />
+      <path d="M10 22h28M20 14v-4h8v4" />
+    </>
+  ),
+  studFinder: (
+    <>
+      <rect x="12" y="6" width="24" height="36" rx="5" />
+      <rect x="17" y="11" width="14" height="9" />
+      <circle cx="24" cy="32" r="3" />
+    </>
+  ),
   hinge: (
     <>
       <circle cx="16" cy="24" r="9" />
@@ -118,7 +131,8 @@ const names: Readonly<Record<string, string>> = {
   glue: 'Wood glue',
   hammer: 'Hammer and nails',
   sandingBlock: 'Sanding block',
-  brush: 'Brush',
+  brush: 'Brush and rags',
+  studFinder: 'Stud finder',
   hingeBit: 'Hinge-boring bit',
   drill: 'Drill',
 };

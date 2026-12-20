@@ -125,9 +125,12 @@ function BoardPicture({ diagram, parts, cut }: PictureProps) {
         const color = colorOf(parts.get(p.partId)!.colorRole);
         const w = u(p.along);
         const cx = u(p.fromEnd) + w / 2;
+        // A piece ripped narrower than the board: the ripped-off strip is drawn as scrap.
+        const tall = Math.round((height * p.across) / diagram.stockWidth);
         return (
           <g key={`p${i}`} className={cut.has(i) ? 'isCut' : undefined}>
-            <rect x={u(p.fromEnd)} y={0} width={w} height={height} fill={color.hex} className="piece" />
+            {tall < height && <rect x={u(p.fromEnd)} y={tall} width={w} height={height - tall} fill={`url(#${HATCH})`} className="offcut" />}
+            <rect x={u(p.fromEnd)} y={0} width={w} height={tall} fill={color.hex} className="piece" />
             {w >= 130 && (
               <text x={cx} y={height * 0.36} textAnchor="middle" dominantBaseline="central" fontSize={58} fontWeight={700} fill={color.textHex}>
                 {p.partId}
@@ -162,6 +165,13 @@ function CutLine({ step, diagram, parts }: { step: CutStep; diagram: CutDiagram;
     return (
       <>
         {size} from the end, straight across → {result}
+      </>
+    );
+  }
+  if (step.kind === 'strip' && step.from === 'the board') {
+    return (
+      <>
+        Rip on the table saw, full length: {size} wide → the strip. The rest is scrap.
       </>
     );
   }

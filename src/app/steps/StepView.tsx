@@ -127,7 +127,7 @@ export function StepView({ plan, step }: Props) {
               const item = defaultCatalog.hardware.find((x) => x.id === h.hardwareId);
               return (
                 <li key={h.hardwareId}>
-                  <Icon id={item?.kind === 'hinge' ? 'hinge' : 'slide'} />
+                  <Icon id={item?.kind === 'hinge' ? 'hinge' : item?.kind === 'item' ? 'item' : 'slide'} />
                   <span>
                     <strong>
                       × {h.quantity}

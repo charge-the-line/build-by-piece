@@ -33,6 +33,8 @@ const pipes = [
 ];
 
 export const chapterNames: Readonly<Record<StepChapter, string>> = {
+  bench: 'Bench',
+  hutch: 'Top section',
   platform: 'Platform',
   box: 'Box',
   faceFrame: 'Face frame',
@@ -45,6 +47,111 @@ export const chapterNames: Readonly<Record<StepChapter, string>> = {
 };
 
 export const stepTemplates: Readonly<Record<string, StepTemplate>> = {
+  // --- Hall tree (section E) ---
+  hallPocketHoles: {
+    title: fixed('Drill the pocket holes first'),
+    say: () => 'Drill every pocket hole now, while the pieces are loose. The jig clamps on easily before anything is joined.',
+    more: (v) => [
+      'Bench ends P02 and P03: 3 holes along the top edge of the inside face.',
+      ...(is(v, 'lowerDividers') ? ['Boot cubby dividers P04: 3 holes along the top edge, all on the same face.'] : []),
+      'Top section sides P06 and P07: 2 holes near the bottom edge of the inside face, for fixing them to the seat.',
+      'Cubby shelf P09: 2 holes in each end, on the underside.',
+      'Hook rail P11: 2 holes in each end, on the back face.',
+      'Set the jig and the drill collar for 3/4" wood.',
+    ],
+  },
+  hallBenchEnds: {
+    title: fixed('Stand the bench ends on the bottom'),
+    say: () => 'Lay the bottom flat. Glue and stand an end on each end of it, flush at the back and the ends.',
+    more: () => ['Drill and countersink from underneath, then drive the screws up through the bottom into each end.', 'The pocket holes face inwards.', SQUARE],
+  },
+  hallBenchDividers: {
+    title: fixed('Add the boot cubby dividers'),
+    say: (v) => `Mark the bottom: ${size(v, 'bay')} cubby, ${size(v, 'thickness')} divider, from the left end. Glue and stand the ${count(v, 'count')} dividers on the marks.`,
+    more: () => ['Mark the back edge and the front edge, so each divider stands straight.', 'Screw up through the bottom into each divider, as you did the ends.', 'Pocket holes face the same way on every divider.'],
+  },
+  hallBenchSeat: {
+    title: fixed('Put the seat on'),
+    say: (v) =>
+      count(v, 'lip') > 0
+        ? `Glue the tops of the ends and dividers. Lay the seat on, flush at the back, so it sticks out ${size(v, 'lip')} at the front.`
+        : 'Glue the tops of the ends and dividers. Lay the seat on, flush at the back and the front.',
+    more: () => ['Clamp the seat down, then drive the pocket screws up into it from inside each cubby.', 'No screws go through the top of the seat, so nothing shows where you sit.'],
+  },
+  hallGlides: {
+    title: fixed('Add the floor glides'),
+    say: (v) => `Tip the bench onto its back. Screw ${count(v, 'glides')} glides under the bottom, below the ends and the middle divider.`,
+    more: () => ['They keep the wood off a damp garage floor.', 'Keep each glide 1 1/2" in from the front and back edges.'],
+  },
+  hallHutchTop: {
+    title: fixed('Start the top section'),
+    say: () => 'Lay the two long sides on their back edges on the floor. Glue the top board across their top ends and screw down through it.',
+    more: (v) => [`The sides are ${size(v, 'length')} long.`, 'Keep the top board flush at both ends, the front and the back.', 'Nobody will see these screw heads: they are on top, near the ceiling.', SQUARE],
+  },
+  hallHutchShelf: {
+    title: fixed('Fit the cubby shelf'),
+    say: (v) => `Mark each side ${size(v, 'cubby')} down from the top board. Glue the shelf in with its top edge on the marks.`,
+    more: () => ['Cut two scrap pieces to that length and stand them under the top board to hold the shelf while you screw it.', 'The pocket holes go on the underside of the shelf.'],
+  },
+  hallHutchDividers: {
+    title: fixed('Add the top cubby dividers'),
+    say: (v) => `Mark the shelf: ${size(v, 'bay')} cubby, ${size(v, 'thickness')} divider, from the left. Glue the ${count(v, 'count')} dividers in and screw through the top board and the shelf into them.`,
+    more: () => ['Mark the top board the same way, so each divider stands straight.', 'They sit right above the boot cubby dividers.', 'Countersink the screws under the shelf so their heads sit flush.'],
+  },
+  hallHookRail: {
+    title: fixed('Fit the hook rail'),
+    say: (v) => `Mark each side ${size(v, 'rail')} up from its bottom end. Fit the rail between the sides with its bottom edge on the marks, flush with the back edges.`,
+    more: () => ['The pocket holes face the back, so the back panel hides them.', 'Later the rail is screwed to the wall studs, so it holds the weight of the coats.'],
+  },
+  hallSand: {
+    title: fixed('Sand everything'),
+    say: () => 'Sand the bench and the top section with 120 grit, then 180 grit. Round over the front edges a little, so they do not splinter.',
+    more: (_v, m) => [`Sand ${sandIt(m)}.`, 'Wipe off all the dust before staining.', 'Fill any screw holes you can see with wood filler first, and sand it flush.'],
+  },
+  hallStain: {
+    title: fixed('Stain and seal'),
+    say: (v) => `Wipe on the gel stain and let it dry until it is not tacky. Then brush on ${count(v, 'coats')} coats of polyurethane, sanding lightly with 220 grit between coats.`,
+    more: () => ['Do the insides of the cubbies too, and the bottom edges that sit near the floor: wet boots go there.', 'Read the cans for drying times. Stain often needs a day; each coat of polyurethane needs several hours.', 'Work with the garage door open.'],
+  },
+  hallPaintBack: {
+    title: fixed('Paint the back panel'),
+    say: (v) => `Lay the back panel flat, grooves up. Prime it, then brush on ${count(v, 'coats')} coats of paint, working it into the grooves.`,
+    more: () => ['Paint the cut edges too, so damp cannot get in.', 'It is easier to paint flat now than once it is on.', 'Let it dry fully before it goes on.'],
+  },
+  hallSetBench: {
+    title: fixed('Set the bench in place'),
+    say: () => 'Stand the bench where it will go, about 2 feet out from the wall for now. You need room behind it to fit the back.',
+    more: () => ['Check it is level side to side and front to back. Adjust the glides, or slip a shim under one, until it is.'],
+  },
+  hallTopOnBench: {
+    title: fixed('Lift the top section onto the bench'),
+    say: () => 'Stand the top section up and lift it onto the seat, flush with the back and both ends. Clamp it and drive the pocket screws down into the seat.',
+    more: () => ['This is a two-person lift.', 'Its front stops short of the seat front: that is the shelf where you sit.'],
+  },
+  hallBack: {
+    title: fixed('Screw on the back panel'),
+    say: (v) => `Stand the painted back against the back of the hall tree, grooves facing in. Screw it on every ${size(v, 'spacing')} along every edge it covers.`,
+    more: () => [
+      'It stops just short of each end, so it never shows from the front.',
+      'Square the hall tree to the panel before the second row of screws: the back holds it square.',
+      'Do not glue it on: the paint stops glue from holding.',
+    ],
+  },
+  hallAnchor: {
+    title: fixed('Screw it to the wall'),
+    say: (v) => `At ${size(v, 'height')} tall it can tip over, so fix it now. Push it to the wall and screw the rail and the top of the back into two studs.`,
+    more: () => ['Find the studs with the stud finder and mark them on the wall above the top before you push it back.', 'Use the 3" structural screws: 2 through the hook rail and 2 just under the top board.', 'Check it is level again before the screws go in.'],
+  },
+  hallHooks: {
+    title: fixed('Put up the coat hooks'),
+    say: (v) => `Screw ${count(v, 'hooks')} hooks to the rail, one under the middle of each top cubby. The first is ${size(v, 'first')} from the left end, then every ${size(v, 'spacing')}.`,
+    more: () => ['Measure along the rail from the left end of the hall tree.', 'Drill small pilot holes so the pine does not split.'],
+  },
+  hallTrays: {
+    title: fixed('Slide in the boot trays'),
+    say: (v) => (is(v, 'fits') ? `Slide a boot tray into each of the ${count(v, 'trays')} boot cubbies. That is it: you are done.` : `Slide a boot tray into each of the ${count(v, 'trays')} boot cubbies. Check the trays fit before you buy them: see the Size screen.`),
+    more: () => ['Empty the trays now and then: grit and melted snow sit in them.'],
+  },
   platformEnds: {
     title: fixed('Start the platform'),
     say: () => 'Stand the two long boards on edge. Screw a short support between them at each end.',

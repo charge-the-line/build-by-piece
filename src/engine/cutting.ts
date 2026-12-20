@@ -50,6 +50,14 @@ export interface CuttingOptions {
   /** The saws the chosen methods use, for the wording and pictures (rule T7). */
   readonly sheetSaw: ToolId;
   readonly boardSaw: ToolId;
+  /**
+   * C8 (hall tree): pieces narrower than a board are ripped from it. A board then
+   * holds pieces of one width only, so one rip down its length does the whole
+   * board, and the rip is the first cut on its diagram.
+   */
+  readonly ripToWidth?: boolean;
+  /** C9 (hall tree): try every length sold as the packing length; keep the least wood bought. */
+  readonly bestLengths?: boolean;
 }
 
 /** Numbers the leftovers worth keeping; the rest stay unlabelled scrap. */
@@ -258,6 +266,29 @@ function layOutBoards(items: readonly Item[], longest: number, kerf: Ticks): Boa
   return boards;
 }
 
+/** The length to buy for a board that holds `used` (kerf after its last piece included). */
+const lengthToBuy = (used: number, kerf: Ticks, lengths: readonly Ticks[]) => [...lengths].sort((a, b) => a - b).find((l) => l >= used - kerf);
+
+/**
+ * C8 and C9: boards hold pieces of one width only (when ripping), and each
+ * length sold is tried as the packing length. The layout that buys the least
+ * wood wins; on a tie, the one with fewer boards to carry.
+ */
+function layOutBoardsByWidth(items: readonly Item[], lengths: readonly Ticks[], options: CuttingOptions): BoardLayout[] {
+  const groups = options.ripToWidth ? [...new Set(items.map((i) => i.across))].sort((a, b) => b - a).map((w) => items.filter((i) => i.across === w)) : [items];
+  const longestItem = (group: readonly Item[]) => Math.max(...group.map((i) => i.along));
+  return groups.flatMap((group) => {
+    const capacities = options.bestLengths ? lengths.filter((l) => l >= longestItem(group)) : [Math.max(...lengths)];
+    let best: { layouts: BoardLayout[]; bought: number } | undefined;
+    for (const capacity of capacities.length > 0 ? capacities : [Math.max(...lengths)]) {
+      const layouts = layOutBoards(group, capacity, options.kerf);
+      const bought = layouts.reduce((total, l) => total + (lengthToBuy(l.used, options.kerf, lengths) ?? Math.max(...lengths)), 0);
+      if (!best || bought < best.bought || (bought === best.bought && layouts.length < best.layouts.length)) best = { layouts, bought };
+    }
+    return best!.layouts;
+  });
+}
+
 function boardDiagram(
   layout: BoardLayout,
   stock: BoardStock,
@@ -277,16 +308,25 @@ function boardDiagram(
     fromEnd: asTicks(start),
     fromEdge: asTicks(0),
   }));
-  const steps: CutStep[] = layout.items.map(({ item, start }, i) => ({
-    number: i + 1,
-    kind: 'piece',
-    from: 'the board',
-    measure: asTicks(item.along),
-    makes: item.partId,
-    partId: item.partId,
-    pieceIndex: i,
-    noCutNeeded: start + item.along === stockLength,
-  }));
+  // C8: a board whose pieces are narrower than it is ripped to their width first.
+  const ripWidth = layout.items[0]?.item.across ?? stockWidth;
+  const rip = options.ripToWidth === true && ripWidth < stockWidth;
+  const rips: CutStep[] = rip
+    ? [{ number: 1, kind: 'strip', from: 'the board', measure: asTicks(ripWidth), makes: 'the strip', noCutNeeded: false }]
+    : [];
+  const steps: CutStep[] = [
+    ...rips,
+    ...layout.items.map(({ item, start }, i) => ({
+      number: rips.length + i + 1,
+      kind: 'piece' as const,
+      from: rip ? 'the strip' : 'the board',
+      measure: asTicks(item.along),
+      makes: item.partId,
+      partId: item.partId,
+      pieceIndex: i,
+      noCutNeeded: start + item.along === stockLength,
+    })),
+  ];
   return {
     id: `${stock.id}-${index + 1}`,
     materialId: stock.id,
@@ -324,7 +364,7 @@ export function cutDiagrams(parts: readonly Part[], catalog: MaterialCatalog, op
       layouts.forEach((layout, i) => diagrams.push(sheetDiagram(layout, stock, size, i, layouts.length, options, useLong)));
     } else {
       const lengths = stock.stockLengths.map(lengthOf);
-      const layouts = layOutBoards(items, Math.max(...lengths), options.kerf);
+      const layouts = options.ripToWidth || options.bestLengths ? layOutBoardsByWidth(items, lengths, options) : layOutBoards(items, Math.max(...lengths), options.kerf);
       layouts.forEach((layout, i) => diagrams.push(boardDiagram(layout, stock, lengths, i, layouts.length, options)));
     }
   }

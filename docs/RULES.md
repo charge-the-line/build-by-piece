@@ -620,6 +620,62 @@ Whatever an approach needs that is not ticked goes on the "Buy or borrow" list. 
 
 ---
 
+
+## E. A hall tree: bench, boot cubbies, coat hooks and a cubby shelf
+
+Added 20 Dec 2026 at Max's request, from Ashley's photo and written plan for the garage. Built from solid pine, not plywood: a bench of edge-glued pine panels, a top section of 1x12 boards standing on the seat, a 1x4 hook rail, and a painted grooved plywood back. `src/engine/hallTree.ts` implements this section.
+
+Symbols: W width, D depth, H height (the three numbers); S seat height; lip the seat lip; C height inside the top cubbies; R seat to the bottom of the hook rail; n cubbies across; tp panel thickness; tb board thickness; w12 width of a 1x12; w4 width of a 1x4; b back thickness.
+
+**E1. The three numbers.** Width is end to end. Depth is the bench seat, front edge to back edge; the back panel adds b behind it. Height is the floor to the top of the top board, not counting the floor glides.
+
+**E2. Bench bottom (yellow, P01).** W long × (D − lip) deep. The seat sticks out by the lip at the front (default 3/4"), so the bottom, ends and dividers are ripped narrower than the panel (C8). Without a table saw ticked the app's choice is no lip, so nothing is ripped; ticking one brings the lip back (T2).
+
+**E3. Bench ends (blue P02, green P03) and boot cubby dividers (red P04, n − 1 of them).** Height S − 2 × tp, standing on the bottom, under the seat. Depth D − lip. Their grain runs up and down.
+
+**E4. Seat (brown, P05).** W × D, laid on the ends and dividers, flush at the back. The seat must come out of one panel: D may not be more than the panel's width.
+
+**E5. Boot cubbies.** n equal cubbies (default 4). Each is (W − (n + 1) × tp) ÷ n wide; any part of a tick left over goes to the last. Divider k stands tp + k × cubby + (k − 1) × tp from the left end.
+
+**E6. Top section sides (blue P06, green P07).** 1x12s, H − S − tb long, standing on the seat at each end, flush with the seat's back and ends. 11 1/4" deep, so they stop short of the seat's front: that is where you sit.
+
+**E7. Top board (brown, P08).** W × w12, laid across the top ends of the sides, flush all round.
+
+**E8. Cubby shelf (red, P09).** W − 2 × tb long, so it fits between the sides. Its top is C below the underside of the top board (default 14").
+
+**E9. Top cubby dividers (red, P10, n − 1 of them).** C long, between the shelf and the top board, at the E5 spacing with tb in place of tp, so each stands over a boot cubby divider. If tp and tb differ, a warning says how far apart they end up, when that is more than 1/16".
+
+**E10. Hook rail (grey, P11).** A 1x4, W − 2 × tb long, between the sides, flush with their back edges, its bottom edge R above the seat (default 42"). It carries the coats, so it is screwed into the wall studs (E14).
+
+**E11. Back (purple, P12).** Grooved plywood paneling, grooves upright. H long × (W − 2 × 1/16") wide: it stops 1/16" short of each end, so its edge never shows past the sides. A "4 × 8" sheet of this paneling is 47 7/8" × 95 7/8", so the back has to fit that (an error otherwise).
+
+**E12. Coat hooks.** One on the rail under the middle of each top cubby: the first tb + half a cubby from the left end, then every cubby + tb.
+
+**E13. Checks.** Errors: a seat deeper than the panel; a top section deeper than the seat; a height too small for a bench and a top; less than 4" between the top of the hook rail and the underside of the shelf (coats need it); a side longer than the longest 1x12 bought (8'); a seat longer than the longest panel (8'); a back that does not fit one sheet; cubbies under 6" wide. Warning: a boot tray (data: 10 1/2" × 14") that does not fit a boot cubby.
+
+**E14. Joints.** Glue on every wood-to-wood joint made before finishing. Screwed up through the bottom into the ends and dividers, and down through the top board into the sides and top dividers, with 2" wood screws (heads hidden underneath and on top). Pocket screws, holes drilled before assembly: up from the ends and dividers into the seat (so nothing shows on the seat), from the shelf's underside into the sides, from the rail's back face into the sides, and from the inside of each side down into the seat. Screws along a joint follow J4: 2" from each end, no more than 6" apart. The back is screwed every 8" along every edge it covers with 1 1/4" screws, without glue. Four 3" structural screws fix it to at least two studs: two through the rail, two through the back just under the top board.
+
+**E15. Order.** Drill all pocket holes; build the bench; add six floor glides (front and back under each end and the middle divider); build the top section lying on its back; sand, stain and seal both; paint the back flat; stand the bench in place with room behind it; lift the top section on and screw it to the seat; screw on the back; push it to the wall and screw it to the studs; hooks; trays. Why finish before the back but after gluing: glue does not hold on polyurethane, and a flat panel is easier to paint than one on the wall. This differs from the written plan Ashley started from, which finished every piece before building.
+
+**E16. Materials.** Edge-glued pine panels 16" wide (sold 3', 4', 6', 8'), select pine 1x12 and 1x4 (4', 6', 8'), and one sheet of grooved plywood paneling. Panel width and thickness, board sizes and the sheet size are checked at the cutting step: some "16-inch" panels measure 15 1/4", and some "3/4-inch" ones 5/8".
+
+### Worked example: garage hall tree (48" × 16" × 84", table saw ticked)
+
+| Part | Qty | Size |
+|---|---|---|
+| P01 Bench bottom | 1 | 48" × 15 1/4" |
+| P02, P03 Bench ends | 1 each | 16" × 15 1/4" |
+| P04 Boot cubby divider | 3 | 16" × 15 1/4" |
+| P05 Bench seat | 1 | 48" × 16" |
+| P06, P07 Top section sides | 1 each | 65 3/4" × 11 1/4" |
+| P08 Top board | 1 | 48" × 11 1/4" |
+| P09 Cubby shelf | 1 | 46 1/2" × 11 1/4" |
+| P10 Top cubby divider | 3 | 14" × 11 1/4" |
+| P11 Hook rail | 1 | 46 1/2" × 3 1/2" |
+| P12 Back | 1 | 84" × 47 7/8" |
+
+Cubbies 11 1/16" wide, top and bottom. Seat top 17 1/2", rail bottom 59 1/2", shelf top 69 1/4" from the floor. Hooks at 6 5/16", 18 1/8", 29 15/16" and 41 3/4" from the left end. To buy: pine panels 1 × 48" and 2 × 72"; three 8' 1x12s; one 4' 1x4; one sheet of paneling.
+
 ## C. Cutting diagrams
 
 **C1. One diagram for each sheet and each board.** Every piece in the cut list is placed on exactly one diagram, with its part number.
@@ -640,6 +696,10 @@ A strip only holds parts of exactly its own width, so no part needs a fourth tri
 **C7. On the Cutting screen.** Each diagram names the saw to use, prints the part number and size on every piece big enough to hold them, and lists its cuts in order with a tick box each. A ticked piece is shown faded with a tick on the picture, and the screen counts pieces cut. Sheets can be enlarged.
 
 **C6. Shopping follows the diagrams.** The number of sheets and boards to buy is the number of diagrams. Each board is bought at the shortest length sold that holds its pieces. The layout tries more than one order of placing pieces and keeps the one that needs the fewest sheets.
+
+**C8. Ripping a board (hall tree only, for now).** A piece narrower than the board it comes from is ripped: one cut along the full length of the board, on the table saw, before anything is cut to length. A board then holds pieces of one width only, so one rip does the whole board. The ripped-off strip is scrap. Cabinets keep boards as sold (rule M5), so this rule does not reach them yet.
+
+**C9. Least wood bought (hall tree only, for now).** Each length sold is tried as the length to pack pieces into; each board is then bought at the shortest length that holds what is on it (C6). The layout that buys the fewest inches of wood wins; on a tie, the one with fewer boards to carry. Why only the hall tree: it would change the approved cabinet shopping lists, which Max has not reviewed against it.
 
 ---
 
