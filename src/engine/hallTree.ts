@@ -8,7 +8,7 @@
 import { cutDiagrams, shoppingList } from './cutting';
 import { hallTreeDefaults } from './defaults/hallTree';
 import { handTools, safetyGear, toolList, toolName } from './defaults/tools';
-import { derive, deriveByRule, named, needsCheck, statusOf, sum, type Val } from './derive';
+import { derive, deriveByRule, needsCheck, statusOf, sum, type Val } from './derive';
 import { contact, screwsAlong } from './geometry';
 import { layOver } from './resolve';
 import type {
@@ -38,7 +38,6 @@ import type {
   StepFastener,
   StepHardware,
   StepPiece,
-  Ticks,
   ToolId,
   ValidationIssue,
 } from './types';

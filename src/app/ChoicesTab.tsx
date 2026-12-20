@@ -163,7 +163,7 @@ export function ChoicesTab({ design, plan, onChange, checked, onReplace }: Props
         <ul className="methodPick">
           {panelOptions.map(([value, name, note]) => (
             <li key={value}>
-              <button type="button" aria-pressed={chosenPanel === value} onClick={() => design.projectType !== 'hallTree' && onChange(withPanelMethod(design, value))}>
+              <button type="button" aria-pressed={chosenPanel === value} onClick={() => onChange(withPanelMethod(design, value))}>
                 {name}
               </button>
               <p className="hint">{note}</p>
