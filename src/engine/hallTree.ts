@@ -262,6 +262,7 @@ export function generateHallTree(design: HallTreeDesign, defaults: HallTreeOptio
     /** Pairs that meet in this step: glue between them (unless dry), screws along the joint. */
     readonly meet?: readonly { readonly a: Placement; readonly b: Placement; readonly screws?: 'tight' | 'back' | 'none'; readonly glue?: boolean }[];
     readonly extraScrews?: readonly Point3[];
+    readonly holes?: readonly Point3[];
     readonly fastener?: string;
     readonly hardware?: readonly StepHardware[];
     readonly tools: readonly string[];
@@ -294,6 +295,7 @@ export function generateHallTree(design: HallTreeDesign, defaults: HallTreeOptio
       joints: spec.joints ?? [],
       glue: spec.meet?.some((p) => p.glue !== false) ? glue : [],
       screws,
+      ...(spec.holes ? { holes: spec.holes } : {}),
       fasteners,
       hardware: spec.hardware ?? [],
       tools: spec.tools,
@@ -306,13 +308,32 @@ export function generateHallTree(design: HallTreeDesign, defaults: HallTreeOptio
   const assemblyTools = ['drill', 'clamps', 'glue', 'measuring'];
 
   // Bench (E2-E5)
+  // E14: pocket holes sit where the pocket screws will go, moved onto the face that is
+  // drilled and 1 1/4" in from the edge that meets the other piece.
+  const inset = inch(1.25);
+  const holesAlong = (a: Placement, b: Placement, move: (p: Point3) => Partial<Record<'x' | 'y' | 'z', number>>): Point3[] => {
+    const patch = contact(a, b);
+    if (!patch) return [];
+    return screwsAlong(patch, tightScrews).map((p) => {
+      const moved = { ...p, ...move(p) };
+      return { x: asTicks(moved.x), y: asTicks(moved.y), z: asTicks(moved.z) };
+    });
+  };
+  const underSeat = S.value - tp.value - inset;
+  const legHoles = [
+    ...holesAlong(at('P05'), at('P02'), () => ({ x: tp.value, y: underSeat })),
+    ...holesAlong(at('P05'), at('P03'), () => ({ x: Wv - tp.value, y: underSeat })),
+    ...dividers.flatMap((d) => holesAlong(at('P05'), d, () => ({ x: d.x + tp.value, y: underSeat }))),
+  ];
+  const holesPerEnd = holesAlong(at('P05'), at('P02'), () => ({})).length;
   addStep({
     chapter: 'bench',
-    templateId: 'hallPocketHoles',
+    templateId: 'hallPocketHolesBench',
     scene: 'bench',
-    pieces: arrive('none', 'P02', 'P03', 'P04', 'P06', 'P07', 'P09', 'P11'),
+    pieces: arrive('none', 'P02', 'P03', 'P04'),
     earlier: [],
-    values: { lowerDividers: bays - 1 },
+    values: { holes: holesPerEnd, dividers: bays - 1 },
+    holes: legHoles,
     tools: ['pocketHoleJig', 'drill', 'clamps'],
   });
   addStep({
@@ -371,6 +392,28 @@ export function generateHallTree(design: HallTreeDesign, defaults: HallTreeOptio
   });
 
   // Top section (E6-E10), built lying on its back on the floor.
+  const sideHoles = [
+    ...holesAlong(at('P06'), at('P05'), () => ({ x: tb.value, y: S.value + inset })),
+    ...holesAlong(at('P07'), at('P05'), () => ({ x: Wv - tb.value, y: S.value + inset })),
+  ];
+  const shelfHoles = [
+    ...holesAlong(at('P09'), at('P06'), () => ({ x: tb.value + inset, y: shelfY })),
+    ...holesAlong(at('P09'), at('P07'), () => ({ x: Wv - tb.value - inset, y: shelfY })),
+  ];
+  const railHoles = [
+    ...holesAlong(at('P11'), at('P06'), () => ({ x: tb.value + inset, z: z0 })),
+    ...holesAlong(at('P11'), at('P07'), () => ({ x: Wv - tb.value - inset, z: z0 })),
+  ];
+  addStep({
+    chapter: 'hutch',
+    templateId: 'hallPocketHolesTop',
+    scene: 'bench',
+    pieces: arrive('none', 'P06', 'P07', 'P09', 'P11'),
+    earlier: [],
+    values: { side: sideHoles.length / 2, shelf: shelfHoles.length / 2, rail: railHoles.length / 2 },
+    holes: [...sideHoles, ...shelfHoles, ...railHoles],
+    tools: ['pocketHoleJig', 'drill', 'clamps'],
+  });
   addStep({
     chapter: 'hutch',
     templateId: 'hallHutchTop',
