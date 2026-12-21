@@ -377,7 +377,8 @@ export function generateHallTree(design: HallTreeDesign, defaults: HallTreeOptio
     fastener: 'pocket-screws-coarse',
     tools: assemblyTools,
   });
-  const glideXs = [tp.value / 2, ...(bays > 1 ? [at('P04', Math.ceil((bays - 1) / 2)).x + tp.value / 2] : []), Wv - tp.value / 2];
+  const halfPanel = Math.floor(tp.value / 2);
+  const glideXs = [halfPanel, ...(bays > 1 ? [at('P04', Math.ceil((bays - 1) / 2)).x + halfPanel] : []), Wv - halfPanel];
   const glides = glideXs.flatMap((x) => [z0 + inch(1.5), z0 + dz - inch(1.5)].map((z) => ({ x: asTicks(x), y: asTicks(0), z: asTicks(z) })));
   addStep({
     chapter: 'bench',

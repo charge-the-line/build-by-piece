@@ -174,6 +174,13 @@ describe('hall tree: the plan follows the tools and the sizes', () => {
     expect(part(fixed, 'P01').width).toBe(t('14 1/2'));
   });
 
+  it('plans Home Depot panels: 21/32" thick and 17 1/4" wide, ripped for the seat too', () => {
+    const p = plan(withOverrides({ materials: { panelThickness: userEntered('21/32'), panelWidth: userEntered('17 1/4'), backSheetWidth: userEntered('48'), backSheetLength: userEntered('96') } }));
+    expect(p.canGeneratePlan).toBe(true);
+    expect(part(p, 'P05').width).toBe(t('16'));
+    expect(p.steps.every((s) => [...s.screws, ...(s.holes ?? [])].every((pt) => Number.isInteger(pt.x) && Number.isInteger(pt.y) && Number.isInteger(pt.z)))).toBe(true);
+  });
+
   it('with 5/8" panels, the ends grow to keep the seat height and the dividers still line up within 1/16"', () => {
     const p = plan(withOverrides({ materials: { panelThickness: userEntered('5/8') } }));
     expect(p.canGeneratePlan).toBe(true);
